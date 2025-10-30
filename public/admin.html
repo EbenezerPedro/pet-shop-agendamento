@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pet Shop - Painel Admin</title>
+    <link rel="stylesheet" href="/css/styles.css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-paw"></i>
+                    <h1>Pet Shop - Painel Administrativo</h1>
+                </div>
+                <div class="admin-info">
+                    <span class="user-info">
+                        <i class="fas fa-user-shield"></i>
+                        Administrador
+                    </span>
+                    <span class="last-update" id="lastUpdate"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Stats Cards -->
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalHorarios">0</h3>
+                            <p>Horários Cadastrados</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalAgendamentos">0</h3>
+                            <p>Agendamentos Hoje</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalClientes">0</h3>
+                            <p>Clientes Cadastrados</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalConcluidos">0</h3>
+                            <p>Concluídos Hoje</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="admin-content">
+                <!-- Left Column - Horários -->
+                <section class="admin-section">
+                    <div class="section-header">
+                        <h2>
+                            <i class="fas fa-calendar-alt"></i>
+                            Gerenciar Horários
+                        </h2>
+                        <button class="btn-refresh" onclick="carregarHorarios()">
+                            <i class="fas fa-sync-alt"></i>
+                            Atualizar
+                        </button>
+                    </div>
+                    
+                    <div class="section-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Adicionar/Editar Horário</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="formHorario" class="horario-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="date">
+                                                <i class="fas fa-calendar-day"></i>
+                                                Data e Hora
+                                            </label>
+                                            <input type="datetime-local" id="date" required />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="capacidade">
+                                                <i class="fas fa-users"></i>
+                                                Capacidade (Vagas)
+                                            </label>
+                                            <input type="number" id="capacidade" min="1" max="10" required />
+                                        </div>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn-primary">
+                                            <i class="fas fa-save"></i>
+                                            Salvar Horário
+                                        </button>
+                                        <button type="button" onclick="limparFormHorario()" class="btn-secondary">
+                                            <i class="fas fa-times"></i>
+                                            Limpar
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Próximos Horários</h3>
+                                <span class="badge" id="horariosCount">0 horários</span>
+                            </div>
+                            <div class="card-body">
+                                <div id="horariosList" class="list-container">
+                                    <div class="loading">Carregando horários...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Column - Agendamentos -->
+                <section class="admin-section">
+                    <div class="section-header">
+                        <h2>
+                            <i class="fas fa-list-check"></i>
+                            Agendamentos
+                        </h2>
+                        <div class="filter-actions">
+                            <select id="filterStatus" onchange="filtrarAgendamentos()">
+                                <option value="all">Todos os Status</option>
+                                <option value="agendado">Agendados</option>
+                                <option value="confirmado">Confirmados</option>
+                                <option value="em_andamento">Em Andamento</option>
+                                <option value="concluido">Concluídos</option>
+                                <option value="cancelado">Cancelados</option>
+                                <option value="nao_compareceu">Não Compareceram</option>
+                            </select>
+                            <button class="btn-refresh" onclick="carregarAgendamentos()">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="section-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Agendamentos</h3>
+                                <span class="badge" id="agendamentosCount">0 agendamentos</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="filter-tabs">
+                                    <div class="filter-tab active" data-filter="all" onclick="filtrarAgendamentos('all')">
+                                        <i class="fas fa-list"></i> Todos
+                                    </div>
+                                    <div class="filter-tab" data-filter="hoje" onclick="filtrarAgendamentos('hoje')">
+                                        <i class="fas fa-calendar-day"></i> Hoje
+                                    </div>
+                                    <div class="filter-tab" data-filter="futuros" onclick="filtrarAgendamentos('futuros')">
+                                        <i class="fas fa-calendar-alt"></i> Futuros
+                                    </div>
+                                </div>
+                                <div id="agendamentosList" class="list-container">
+                                    <div class="loading">Carregando agendamentos...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="admin-footer">
+            <div class="footer-content">
+                <p>&copy; 2025 Pet Shop - Sistema de Agendamento</p>
+                <div class="system-info">
+                    <span>Status: <span class="status-online">Online</span></span>
+                    <span>Última atualização: <span id="currentTime"></span></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal de Status -->
+    <div id="modalStatus" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Alterar Status do Agendamento</h3>
+                <button class="modal-close" onclick="fecharModalStatus()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="agendamento-details">
+                    <p><strong>Cliente:</strong> <span id="modalClienteNome"></span></p>
+                    <p><strong>Telefone:</strong> <span id="modalClienteTelefone"></span></p>
+                    <p><strong>Serviço:</strong> <span id="modalServico"></span></p>
+                    <p><strong>Data/Hora:</strong> <span id="modalDataHora"></span></p>
+                    <p><strong>Status atual:</strong> <span id="modalStatusAtual"></span></p>
+                </div>
+                
+                <h4>Selecione o novo status:</h4>
+                <div class="status-options">
+                    <div class="status-option" data-status="agendado" onclick="selecionarStatus('agendado')">
+                        <i class="fas fa-clock"></i>
+                        <span>Agendado</span>
+                    </div>
+                    <div class="status-option" data-status="confirmado" onclick="selecionarStatus('confirmado')">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Confirmado</span>
+                    </div>
+                    <div class="status-option" data-status="em_andamento" onclick="selecionarStatus('em_andamento')">
+                        <i class="fas fa-spinner"></i>
+                        <span>Em Andamento</span>
+                    </div>
+                    <div class="status-option" data-status="concluido" onclick="selecionarStatus('concluido')">
+                        <i class="fas fa-check-double"></i>
+                        <span>Concluído</span>
+                    </div>
+                    <div class="status-option" data-status="cancelado" onclick="selecionarStatus('cancelado')">
+                        <i class="fas fa-times-circle"></i>
+                        <span>Cancelado</span>
+                    </div>
+                    <div class="status-option" data-status="nao_compareceu" onclick="selecionarStatus('nao_compareceu')">
+                        <i class="fas fa-user-slash"></i>
+                        <span>Não Compareceu</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modalObservacoes"><i class="fas fa-sticky-note"></i> Observações:</label>
+                    <textarea id="modalObservacoes" rows="3" placeholder="Observações sobre o agendamento..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="fecharModalStatus()">Cancelar</button>
+                <button type="button" class="btn-primary" onclick="salvarStatus()">
+                    <i class="fas fa-save"></i>
+                    Salvar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>
